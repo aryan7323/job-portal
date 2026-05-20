@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs – JobPortal{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="container">
+
+    <!-- Search & Filter -->
+    <div class="card" style="margin-bottom:28px">
+      <div class="card-body">
+        <form method="GET" action="{{ url_for('jobs') }}">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+            <div style="flex:2;min-width:180px">
+              <label class="form-group" style="font-size:12px;font-weight:700;color:#6b6b65;margin-bottom:4px;display:block">KEYWORD</label>
+              <input class="form-control" name="q" placeholder="Title, skill, company..." value="{{ keyword }}">
+            </div>
+            <div style="flex:1;min-width:130px">
+              <label style="font-size:12px;font-weight:700;color:#6b6b65;margin-bottom:4px;display:block">LOCATION</label>
+              <input class="form-control" name="location" placeholder="e.g. Bangalore" value="{{ location }}">
+            </div>
+            <div style="flex:1;min-width:130px">
+              <label style="font-size:12px;font-weight:700;color:#6b6b65;margin-bottom:4px;display:block">TYPE</label>
+              <select class="form-control" name="type">
+                <option value="">All Types</option>
+                <option value="Full-time"  {% if job_type=='Full-time'  %}selected{% endif %}>Full-time</option>
+                <option value="Part-time"  {% if job_type=='Part-time'  %}selected{% endif %}>Part-time</option>
+                <option value="Remote"     {% if job_type=='Remote'     %}selected{% endif %}>Remote</option>
+                <option value="Internship" {% if job_type=='Internship' %}selected{% endif %}>Internship</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if keyword or location or job_type %}
+              <a href="{{ url_for('jobs') }}" class="btn btn-outline">Clear</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Results header -->
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">
+          {% if keyword %}Results for "{{ keyword }}"{% else %}All Jobs{% endif %}
+        </h2>
+        <p style="color:#6b6b65;font-size:14px;margin-top:2px">{{ jobs|length }} job(s) found</p>
+      </div>
+      {% if user and user.role == 'employer' %}
+        <a href="{{ url_for('post_job') }}" class="btn btn-primary btn-sm">+ Post a Job</a>
+      {% endif %}
+    </div>
+
+    <!-- Job List -->
+    {% if jobs %}
+    <div class="grid-2">
+      {% for job in jobs %}
+      <a href="{{ url_for('job_detail', job_id=job.id) }}" style="text-decoration:none;color:inherit">
+        <div class="job-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div class="job-card-title">{{ job.title }}</div>
+              <div class="job-card-company">🏢 {{ job.company }}</div>
+            </div>
+            <span class="badge badge-{{ 'green' if job.job_type=='Full-time' else 'purple' if job.job_type=='Remote' else 'amber' if job.job_type=='Internship' else 'gray' }}">
+              {{ job.job_type }}
+            </span>
+          </div>
+          <div class="job-meta" style="margin-top:12px">
+            <span class="badge badge-blue">📍 {{ job.location }}</span>
+            {% if job.salary %}<span class="badge badge-amber">💰 {{ job.salary }}</span>{% endif %}
+          </div>
+          <div style="font-size:13px;color:#6b6b65;line-height:1.5;margin-top:10px">
+            {{ job.description[:100] }}...
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;color:#9ca3af">{{ job.created_at.strftime('%d %b %Y') }}</span>
+            <span style="font-size:12px;color:#6b6b65">{{ job.application_count }} applied</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>No jobs found</h3>
+      <p>Try different keywords or <a href="{{ url_for('jobs') }}">browse all jobs</a></p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

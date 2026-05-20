@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Employer Dashboard – JobPortal{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="container">
+
+    <div class="dash-header">
+      <h1>Welcome, {{ user.name }} 👋</h1>
+      <p>Employer Dashboard — manage your jobs and applications</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-cards">
+      <div class="stat-card blue">
+        <div class="num">{{ jobs|length }}</div>
+        <div class="label">Jobs Posted</div>
+      </div>
+      <div class="stat-card green">
+        <div class="num">{{ applications|length }}</div>
+        <div class="label">Total Applications</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="num">{{ applications|selectattr('status','eq','Shortlisted')|list|length }}</div>
+        <div class="label">Shortlisted</div>
+      </div>
+    </div>
+
+    <!-- Jobs Table -->
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Your Job Postings</strong>
+        <a href="{{ url_for('post_job') }}" class="btn btn-primary btn-sm">+ Post New Job</a>
+      </div>
+      {% if jobs %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Location</th>
+              <th>Type</th>
+              <th>Applicants</th>
+              <th>Posted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+            <tr>
+              <td>
+                <a href="{{ url_for('job_detail', job_id=job.id) }}" style="font-weight:600">{{ job.title }}</a>
+              </td>
+              <td>{{ job.location }}</td>
+              <td><span class="badge badge-blue">{{ job.job_type }}</span></td>
+              <td><span class="badge badge-green">{{ job.application_count }}</span></td>
+              <td style="color:#6b6b65;font-size:13px">{{ job.created_at.strftime('%d %b %Y') }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('delete_job', job_id=job.id) }}"
+                      onsubmit="return confirm('Delete this job and all its applications?')"
+                      style="display:inline">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <h3>No jobs posted yet</h3>
+        <p><a href="{{ url_for('post_job') }}">Post your first job</a> to start receiving applications.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Applications Table -->
+    <div class="card">
+      <div class="card-header"><strong>All Applications Received</strong></div>
+      {% if applications %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Job</th>
+              <th>Applied On</th>
+              <th>Cover Letter</th>
+              <th>Status</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td style="font-weight:600">{{ app.seeker.name }}</td>
+              <td>
+                <a href="{{ url_for('job_detail', job_id=app.job.id) }}">{{ app.job.title }}</a>
+              </td>
+              <td style="color:#6b6b65;font-size:13px">{{ app.applied_at.strftime('%d %b %Y') }}</td>
+              <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#6b6b65">
+                {{ app.cover_letter or '—' }}
+              </td>
+              <td>
+                {% set status_map = {'Applied':'gray','Reviewed':'blue','Shortlisted':'green','Rejected':'red'} %}
+                <span class="badge badge-{{ status_map.get(app.status,'gray') }}">{{ app.status }}</span>
+              </td>
+              <td>
+                <form method="POST" action="{{ url_for('update_status', app_id=app.id) }}" style="display:flex;gap:6px">
+                  <select name="status" class="form-control" style="width:auto;padding:5px 8px;font-size:12px">
+                    {% for s in ['Applied','Reviewed','Shortlisted','Rejected'] %}
+                    <option value="{{ s }}" {% if app.status == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="icon">📩</div>
+        <h3>No applications yet</h3>
+        <p>Applications will appear here once candidates apply.</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

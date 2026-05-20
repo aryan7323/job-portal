@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}JobPortal – Find Your Dream Job{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <h1>Find Your Dream Job<br>in India 🇮🇳</h1>
+    <p>Thousands of opportunities. Apply in seconds.</p>
+
+    <form action="{{ url_for('jobs') }}" method="GET">
+      <div class="search-bar">
+        <input name="q" type="text" placeholder="Job title, skill, or company..." value="">
+        <div class="divider"></div>
+        <input name="location" type="text" placeholder="Location (e.g. Bangalore)" style="max-width:180px">
+        <button type="submit" class="btn btn-primary">Search Jobs</button>
+      </div>
+    </form>
+
+    <div class="stats">
+      <div>
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Open Positions</div>
+      </div>
+      <div>
+        <div class="stat-num">200+</div>
+        <div class="stat-label">Companies</div>
+      </div>
+      <div>
+        <div class="stat-num">10k+</div>
+        <div class="stat-label">Candidates Hired</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Latest Jobs -->
+<div class="page-wrap">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Latest Openings</h2>
+      <a href="{{ url_for('jobs') }}" class="btn btn-outline btn-sm">View all jobs →</a>
+    </div>
+
+    {% if jobs %}
+    <div class="grid-2">
+      {% for job in jobs %}
+      <a href="{{ url_for('job_detail', job_id=job.id) }}" style="text-decoration:none;color:inherit">
+        <div class="job-card">
+          <div class="job-card-title">{{ job.title }}</div>
+          <div class="job-card-company">🏢 {{ job.company }}</div>
+          <div class="job-meta">
+            <span class="badge badge-blue">📍 {{ job.location }}</span>
+            <span class="badge badge-green">{{ job.job_type }}</span>
+            {% if job.salary %}<span class="badge badge-amber">💰 {{ job.salary }}</span>{% endif %}
+          </div>
+          <div style="font-size:13px;color:#6b6b65;line-height:1.5">
+            {{ job.description[:120] }}...
+          </div>
+          <div style="margin-top:14px;font-size:12px;color:#9ca3af">
+            Posted {{ job.created_at.strftime('%d %b %Y') }} · {{ job.application_count }} applicant(s)
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📭</div>
+      <h3>No jobs yet</h3>
+      <p>Be the first employer to post a job!</p>
+    </div>
+    {% endif %}
+
+    <!-- CTA -->
+    {% if not user %}
+    <div class="card" style="margin-top:48px;text-align:center;padding:48px 24px">
+      <h2 style="font-size:26px;font-weight:800;margin-bottom:10px">Ready to get started?</h2>
+      <p style="color:#6b6b65;margin-bottom:24px">Create a free account to apply or post jobs.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">I'm a Job Seeker</a>
+        <a href="{{ url_for('register') }}" class="btn btn-outline">I'm an Employer</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

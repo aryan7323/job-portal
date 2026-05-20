@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My Applications – JobPortal{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="container">
+
+    <div class="dash-header">
+      <h1>Welcome, {{ user.name }} 👋</h1>
+      <p>Job Seeker Dashboard — track your applications</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-cards">
+      <div class="stat-card blue">
+        <div class="num">{{ applications|length }}</div>
+        <div class="label">Total Applied</div>
+      </div>
+      <div class="stat-card green">
+        <div class="num">{{ applications|selectattr('status','eq','Shortlisted')|list|length }}</div>
+        <div class="label">Shortlisted</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="num">{{ applications|selectattr('status','eq','Reviewed')|list|length }}</div>
+        <div class="label">Under Review</div>
+      </div>
+    </div>
+
+    <!-- Find more jobs CTA -->
+    <div style="margin-bottom:24px">
+      <a href="{{ url_for('jobs') }}" class="btn btn-primary">🔍 Find More Jobs</a>
+    </div>
+
+    <!-- Applications -->
+    <div class="card">
+      <div class="card-header"><strong>My Applications</strong></div>
+      {% if applications %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Job Title</th>
+              <th>Company</th>
+              <th>Location</th>
+              <th>Applied On</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td>
+                <a href="{{ url_for('job_detail', job_id=app.job.id) }}" style="font-weight:600">
+                  {{ app.job.title }}
+                </a>
+              </td>
+              <td>{{ app.job.company }}</td>
+              <td>{{ app.job.location }}</td>
+              <td style="color:#6b6b65;font-size:13px">{{ app.applied_at.strftime('%d %b %Y') }}</td>
+              <td>
+                {% set status_map = {'Applied':'gray','Reviewed':'blue','Shortlisted':'green','Rejected':'red'} %}
+                <span class="badge badge-{{ status_map.get(app.status,'gray') }}">
+                  {% if app.status == 'Shortlisted' %}✅ {% elif app.status == 'Rejected' %}❌ {% elif app.status == 'Reviewed' %}👀 {% else %}📨 {% endif %}
+                  {{ app.status }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <h3>No applications yet</h3>
+        <p>Start applying to jobs to track your progress here.</p>
+        <a href="{{ url_for('jobs') }}" class="btn btn-primary" style="margin-top:16px">Browse Jobs →</a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

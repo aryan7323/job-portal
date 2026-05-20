@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} – JobPortal{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="container" style="max-width:840px">
+
+    <!-- Back -->
+    <a href="{{ url_for('jobs') }}" style="font-size:14px;color:#6b6b65;display:inline-flex;align-items:center;gap:4px;margin-bottom:16px">
+      ← Back to jobs
+    </a>
+
+    <!-- Header -->
+    <div class="job-detail-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="job-detail-title">{{ job.title }}</div>
+          <div style="font-size:16px;font-weight:600;color:#2563eb;margin-bottom:12px">{{ job.company }}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="badge badge-blue">📍 {{ job.location }}</span>
+            <span class="badge badge-green">{{ job.job_type }}</span>
+            {% if job.salary %}<span class="badge badge-amber">💰 {{ job.salary }}</span>{% endif %}
+            <span class="badge badge-gray">{{ job.application_count }} applicants</span>
+          </div>
+        </div>
+
+        <!-- Apply / Status -->
+        <div>
+          {% if user %}
+            {% if user.role == 'seeker' %}
+              {% if already_applied %}
+                <span class="badge badge-green" style="padding:8px 16px;font-size:14px">✅ Applied</span>
+              {% else %}
+                <button class="btn btn-primary" onclick="document.getElementById('apply-form').scrollIntoView({behavior:'smooth'})">
+                  Apply Now →
+                </button>
+              {% endif %}
+            {% elif user.id == job.employer_id %}
+              <form method="POST" action="{{ url_for('delete_job', job_id=job.id) }}"
+                    onsubmit="return confirm('Delete this job?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑 Delete Job</button>
+              </form>
+            {% endif %}
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Apply</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="margin-top:14px;font-size:13px;color:#9ca3af">
+        Posted on {{ job.created_at.strftime('%d %B %Y') }}
+      </div>
+    </div>
+
+    <!-- Two column layout -->
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:20px" class="detail-grid">
+
+      <!-- Left: Description -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><strong>Job Description</strong></div>
+          <div class="card-body" style="white-space:pre-line;font-size:14px;line-height:1.8;color:#374151">{{ job.description }}</div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><strong>Requirements</strong></div>
+          <div class="card-body" style="white-space:pre-line;font-size:14px;line-height:1.8;color:#374151">{{ job.requirements }}</div>
+        </div>
+
+        <!-- Apply Form -->
+        {% if user and user.role == 'seeker' and not already_applied %}
+        <div class="card" id="apply-form">
+          <div class="card-header"><strong>Apply for this Job</strong></div>
+          <div class="card-body">
+            <form method="POST" action="{{ url_for('apply_job', job_id=job.id) }}">
+              <div class="form-group">
+                <label for="cover_letter">Cover Letter <span style="color:#9ca3af;font-weight:400">(optional)</span></label>
+                <textarea class="form-control" id="cover_letter" name="cover_letter"
+                  placeholder="Tell the employer why you're a great fit..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Submit Application →</button>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Right: Info sidebar -->
+      <div>
+        <div class="card">
+          <div class="card-header"><strong>Job Overview</strong></div>
+          <div class="card-body">
+            <table style="width:100%;font-size:13px;border-collapse:collapse">
+              <tr><td style="padding:8px 0;color:#6b6b65;width:40%">Company</td><td style="padding:8px 0;font-weight:600">{{ job.company }}</td></tr>
+              <tr><td style="padding:8px 0;color:#6b6b65">Location</td><td style="padding:8px 0">{{ job.location }}</td></tr>
+              <tr><td style="padding:8px 0;color:#6b6b65">Job Type</td><td style="padding:8px 0">{{ job.job_type }}</td></tr>
+              <tr><td style="padding:8px 0;color:#6b6b65">Salary</td><td style="padding:8px 0">{{ job.salary or 'Not disclosed' }}</td></tr>
+              <tr><td style="padding:8px 0;color:#6b6b65">Posted by</td><td style="padding:8px 0">{{ job.employer.name }}</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+@media (max-width: 720px) {
+  .detail-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+{% endblock %}
